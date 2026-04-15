@@ -70,6 +70,42 @@
             gap: 12px;
         }
 
+        .view-switch {
+            margin-top: 16px;
+            display: inline-flex;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f2f7f6;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .view-switch button {
+            border: none;
+            background: transparent;
+            color: #274053;
+            font: inherit;
+            font-weight: 700;
+            padding: 9px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .view-switch button.active {
+            background: white;
+            color: var(--accent);
+            box-shadow: 0 4px 14px rgba(17, 51, 73, 0.12);
+        }
+
+        .view-panel {
+            margin-top: 16px;
+        }
+
+        .is-hidden {
+            display: none;
+        }
+
         .filter-bar input,
         .filter-bar button {
             width: 100%;
@@ -208,6 +244,13 @@
             height: 100% !important;
         }
 
+        .search-layout {
+            margin-top: 16px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
         @keyframes popUp {
             from {
                 opacity: 0;
@@ -245,9 +288,14 @@
 <main class="container">
     <section class="hero">
         <h1>Dashboard mysqlsampledatabase</h1>
-        <p>Theo doi doanh thu, top khach hang, top san pham va tim kiem don hang theo mo hinh RESTful API bang Java Spring Boot.</p>
+        <p>Theo doi doanh thu, top khach hang, top san pham va tim kiem du lieu tu he thong classicmodels bang Java Spring Boot.</p>
 
-        <div class="filter-bar">
+        <div class="view-switch" role="tablist" aria-label="Che do hien thi">
+            <button id="btnViewStats" class="active" data-view="stats" role="tab" aria-selected="true">Thong ke</button>
+            <button id="btnViewSearch" data-view="search" role="tab" aria-selected="false">Tim kiem</button>
+        </div>
+
+        <div id="statsControls" class="filter-bar">
             <input id="fromDate" type="date" value="2003-01-01"/>
             <input id="toDate" type="date" value="2005-12-31"/>
             <input id="topLimit" type="number" min="1" max="20" value="10"/>
@@ -256,73 +304,77 @@
         </div>
     </section>
 
-    <section class="kpi-grid">
-        <article class="kpi-card">
-            <div class="kpi-label">Tong khach hang</div>
-            <div id="kpiCustomers" class="kpi-value">-</div>
-        </article>
-        <article class="kpi-card">
-            <div class="kpi-label">Tong don hang</div>
-            <div id="kpiOrders" class="kpi-value">-</div>
-        </article>
-        <article class="kpi-card">
-            <div class="kpi-label">Tong san pham</div>
-            <div id="kpiProducts" class="kpi-value">-</div>
-        </article>
-        <article class="kpi-card">
-            <div class="kpi-label">Tong doanh thu (payments)</div>
-            <div id="kpiRevenue" class="kpi-value">-</div>
-        </article>
+    <section id="viewStats" class="view-panel">
+        <section class="kpi-grid">
+            <article class="kpi-card">
+                <div class="kpi-label">Tong khach hang</div>
+                <div id="kpiCustomers" class="kpi-value">-</div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-label">Tong don hang</div>
+                <div id="kpiOrders" class="kpi-value">-</div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-label">Tong san pham</div>
+                <div id="kpiProducts" class="kpi-value">-</div>
+            </article>
+            <article class="kpi-card">
+                <div class="kpi-label">Tong doanh thu (payments)</div>
+                <div id="kpiRevenue" class="kpi-value">-</div>
+            </article>
+        </section>
+
+        <section>
+            <article class="panel">
+                <h2>Top khach hang</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Khach hang</th>
+                            <th>Tong thanh toan</th>
+                            <th>So lan</th>
+                        </tr>
+                        </thead>
+                        <tbody id="topCustomersBody"></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <section>
+            <article class="panel">
+                <h2>Thong ke trang thai don hang (Bieu do tron)</h2>
+                <div class="pie-chart-wrap">
+                    <canvas id="orderStatusPieChart"></canvas>
+                </div>
+            </article>
+        </section>
+
+        <section>
+            <article class="panel">
+                <h2>Top san pham</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>San pham</th>
+                            <th>So luong</th>
+                            <th>Doanh thu</th>
+                        </tr>
+                        </thead>
+                        <tbody id="topProductsBody"></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
     </section>
 
-    <section>
-        <article class="panel">
-            <h2>Top khach hang</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Khach hang</th>
-                        <th>Tong thanh toan</th>
-                        <th>So lan</th>
-                    </tr>
-                    </thead>
-                    <tbody id="topCustomersBody"></tbody>
-                </table>
-            </div>
-        </article>
-    </section>
-
-    <section>
-        <article class="panel">
-            <h2>Thống kê trạng thái đơn hàng (Biểu đồ tròn)</h2>
-            <div class="pie-chart-wrap">
-                <canvas id="orderStatusPieChart"></canvas>
-            </div>
-        </article>
-    </section>
-
-    <section class="grid-2">
-        <article class="panel">
-            <h2>Top san pham</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>San pham</th>
-                        <th>So luong</th>
-                        <th>Doanh thu</th>
-                    </tr>
-                    </thead>
-                    <tbody id="topProductsBody"></tbody>
-                </table>
-            </div>
-        </article>
-
-        <article class="panel">
-            <h2>Tim kiem nhanh</h2>
-            <div class="search-grid">
-                <div>
+    <section id="viewSearch" class="view-panel is-hidden">
+        <section class="search-layout">
+            <article class="panel">
+                <h2>Tim kiem don hang</h2>
+                <div class="search-grid">
                     <div class="search-bar">
                         <input id="orderKeyword" placeholder="Tim don hang: ma don, trang thai, ten khach hang"/>
                         <button id="btnSearchOrders">Tim don</button>
@@ -342,8 +394,11 @@
                         </table>
                     </div>
                 </div>
+            </article>
 
-                <div>
+            <article class="panel">
+                <h2>Tim kiem khach hang</h2>
+                <div class="search-grid">
                     <div class="search-bar">
                         <input id="customerKeyword" placeholder="Tim khach hang: ten, first name, last name"/>
                         <button id="btnSearchCustomers">Tim khach</button>
@@ -362,8 +417,8 @@
                         </table>
                     </div>
                 </div>
-            </div>
-        </article>
+            </article>
+        </section>
     </section>
 </main>
 
@@ -372,6 +427,7 @@
     const money = (n) => new Intl.NumberFormat("vi-VN", {style: "currency", currency: "USD"}).format(Number(n || 0));
     const piePalette = ["#0f9d8d", "#f29f05", "#2d7ff9", "#ef6c5b", "#8758ff", "#4db96b"];
     let orderStatusPieChart;
+    let currentView = "stats";
 
     async function fetchJson(url) {
         const resp = await fetch(url);
@@ -386,6 +442,21 @@
         body.innerHTML = rows.length
             ? rows.map(render).join("")
             : `<tr><td colspan="5">Khong co du lieu</td></tr>`;
+    }
+
+    function switchView(view) {
+        currentView = view;
+        const isStats = view === "stats";
+
+        document.getElementById("viewStats").classList.toggle("is-hidden", !isStats);
+        document.getElementById("viewSearch").classList.toggle("is-hidden", isStats);
+        document.getElementById("statsControls").classList.toggle("is-hidden", !isStats);
+
+        document.getElementById("btnViewStats").classList.toggle("active", isStats);
+        document.getElementById("btnViewSearch").classList.toggle("active", !isStats);
+
+        document.getElementById("btnViewStats").setAttribute("aria-selected", String(isStats));
+        document.getElementById("btnViewSearch").setAttribute("aria-selected", String(!isStats));
     }
 
     async function loadSummary() {
@@ -488,8 +559,23 @@
     document.getElementById("btnLoad").addEventListener("click", loadReportData);
     document.getElementById("btnSearchOrders").addEventListener("click", searchOrders);
     document.getElementById("btnSearchCustomers").addEventListener("click", searchCustomers);
+    document.getElementById("btnViewStats").addEventListener("click", () => switchView("stats"));
+    document.getElementById("btnViewSearch").addEventListener("click", () => switchView("search"));
+
+    document.getElementById("orderKeyword").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            searchOrders();
+        }
+    });
+
+    document.getElementById("customerKeyword").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            searchCustomers();
+        }
+    });
 
     (async function init() {
+        switchView(currentView);
         await loadSummary();
         await loadReportData();
     })().catch(err => {
